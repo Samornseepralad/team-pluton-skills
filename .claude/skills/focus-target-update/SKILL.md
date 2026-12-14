@@ -37,7 +37,7 @@ available; with a connection, read and post the same channel ids directly.
 
 ## สกิลนี้ทำอะไรบ้าง
 
-- หาว่าเป็นใครและรายงานวันไหน (เวลาไทย) พร้อมเตือนเรื่องเส้นตาย 18:00
+- หาว่าเป็นใครและรายงานวันไหน (เวลาไทย) พร้อมเตือนเรื่องเส้นตายตอบผล (`Reply deadline` ใน team-config)
 - อ่านแถว Target ของวันนั้นจากชีต Focus work (อ่านอย่างเดียว) แล้วแยก N และชนิดของแต่ละแถว
 - เก็บหลักฐานของผู้ใช้เองจาก Jira (TC done / TC reviewed / RTT / test done) และเธรดรีวิว TC ใน Discord
   พร้อมตัดการ์ดที่เคยรายงานไปแล้ว
@@ -59,11 +59,11 @@ available; with a connection, read and post the same channel ids directly.
 
 ### 0. Who and which day
 
-1. Get the current date and time in Asia/Bangkok. Day = today unless the user names one (`17-Nov`). Window = that day 00:00–24:00 Asia/Bangkok.
-2. Identity: the full name the user gave in this chat wins; else the Jira connection's current-user info → full name (it may come as a nickname form like `Somchai (Nick, ชื่อเล่น)`: the first word is the first name — match the `QA - <FirstName> …` header). Neither gives a name → 🛑 ask for it once, never guess. Sheet column = header `QA - <Full Name>`; post header = first name + day (`<FirstName> 3 Dec`). Column not found → 🛑 STOP, show the `QA - …` headers and ask which is theirs.
+1. Get the current date and time in the team time zone (team-config `Time zone`). Day = today unless the user names one (`17-Nov`). Window = that day 00:00–24:00 in that time zone.
+2. Identity: the full name the user gave in this chat wins; else the Jira connection's current-user info → full name (it may come as a nickname form like `Somchai (Nick, ชื่อเล่น)`: the first word is the first name — match the `QA - <FirstName> …` header). Neither gives a name → 🛑 ask for it once, never guess. Sheet column = header `QA - <Full Name>`; post header = first name + day (`<FirstName> <d Mon>`). Column not found → 🛑 STOP, show the `QA - …` headers and ask which is theirs.
 3. Time gate (team-config Team rules):
-   - Before 18:00 today → note to the user: "ผลอาจยังไม่ครบ ต้องโพสต์ก่อน 18:00".
-   - After 18:00, or a past day → put a ⚠️ warning at the top of the reply: no retroactive updates are taken and the cell may already read `Not response by 6 PM`. Still build the full draft; post it only if the user explicitly says to post after seeing the warning.
+   - Before the `Reply deadline` today → note to the user: "ผลอาจยังไม่ครบ ต้องโพสต์ก่อน <Reply deadline>".
+   - After the `Reply deadline`, or a past day → put a ⚠️ warning at the top of the reply: no retroactive updates are taken and the cell may already read the team's `Late value`. Still build the full draft; post it only if the user explicitly says to post after seeing the warning.
 
 ### 1. Target rows
 
@@ -79,7 +79,7 @@ Recommend (A); recommend (B) instead when the lead's post for the day (read it f
 
 ### 2. Evidence (inside the window — read in the order below)
 
-**Target channel** (recipe A, read only): (a) the lead's post for the day — its text and whether it has a thread; not found → gaps "ไม่พบโพสต์หัวหน้า" and ask where to post in the step 5 question. (b) The user's own messages back to 5 working days. Discord handle = their `author` username (only display names readable → use the display name that matches the first name), never the header text (`<FirstName> 2 Dec`); none found → ask once before judging Discord (c). A card is new only if its state is new (e.g. Testing → Done); same card, same state already reported → drop it and list it in the gaps. Channel read failed → keep every card and list "เช็คซ้ำไม่ได้: KEYs" in the gaps.
+**Target channel** (recipe A, read only): (a) the lead's post for the day — its text and whether it has a thread; not found → gaps "ไม่พบโพสต์หัวหน้า" and ask where to post in the step 5 question. (b) The user's own messages back to 5 working days. Discord handle = their `author` username (only display names readable → use the display name that matches the first name), never the header text (`<FirstName> <d Mon>`); none found → ask once before judging Discord (c). A card is new only if its state is new (e.g. Testing → Done); same card, same state already reported → drop it and list it in the gaps. Channel read failed → keep every card and list "เช็คซ้ำไม่ได้: KEYs" in the gaps.
 
 **Jira** — JQL: `"QA Owner[People]" = currentUser() AND updated >= "<start>" AND updated < "<end>" ORDER BY updated DESC`. Open each hit with its changelog and the fields `summary,status,issuetype,comment,<both TC Status ids>,<Test Result Approval id>`; keep changes authored by the user inside the window. JQL error → Jira source = `failed`. Opening one hit fails → that card's state is unknown: leave it out of the count, list "อ่านไม่ได้: KEY" in the gaps, and treat its row as fed by a failed source.
 
@@ -92,7 +92,7 @@ Recommend (A); recommend (B) instead when the lead's post for the day (read it f
 | Test finished, card moves on | status from TESTING → a later status (e.g. DEPLOYING, READY TO DEPLOY) by the user, approval unchanged | `Test done = <new status, Title Case>` |
 | Review TC (Discord (c) below) | — | `Reviewed` |
 
-**Discord review threads** (recipe A): count (a) threads the user opened to send a TC for review → TC Prep "ส่งรีวิว"; (b) a reviewer's "Reviewed" / ผ่าน / approved on the user's thread → review passed; (c) threads opened by someone else whose request mentions the user (@handle or name) and that the user answered "Reviewed" → **Review TC**; request text not readable but the user answered "Reviewed" → count it and list "mention ไม่ได้ตรวจ: <thread>" in the gaps. "Reviewing" alone = started, not done. Name reviewers by the Reviewer handles table in team-config. Record each reply's Thai time; a reply after 18:00 still counts for its day but goes to the gaps as late.
+**Discord review threads** (recipe A): count (a) threads the user opened to send a TC for review → TC Prep "ส่งรีวิว"; (b) a reviewer's "Reviewed" / ผ่าน / approved on the user's thread → review passed; (c) threads opened by someone else whose request mentions the user (@handle or name) and that the user answered "Reviewed" → **Review TC**; request text not readable but the user answered "Reviewed" → count it and list "mention ไม่ได้ตรวจ: <thread>" in the gaps. "Reviewing" alone = started, not done. Name reviewers by the Reviewer handles table in team-config. Record each reply's Thai time; a reply after the `Reply deadline` still counts for its day but goes to the gaps as late.
 
 **Card type** for every card: Jira `issuetype` (open the card by a key taken from a thread title). Resolve it before drafting. Still unknown (type lookup failed; the count is unaffected) → put the card line directly under the row bullet with no sub-group, and list "type unknown: KEY" in the gaps.
 
@@ -116,7 +116,7 @@ Overall: every judged row ✅ → **ได้ตามเป้าทั้ง�
 
 One message: header line, then one bullet per Target row in sheet order, titled with the row's Target text, `(<ได้>/<เป้า>)` and its mark. Under it `- Story` / `- Bug` sub-groups (omit empty ones); one card per line as a masked link `[KEY](<Card link from team-config>)` + the post line text from the step 2 table. A review thread with no card id → its title as plain text, no link. A row with no evidence → `- ไม่มีงาน`. A row fed by a failed source ("ยังยืนยันไม่ได้") → `(?/<เป้า>)` with no mark, list only the cards found, never `- ไม่มีงาน`. Full example: Output Template below.
 
-Report-only (basis B): header `<FirstName> 4 Dec: งานที่เสร็จวันนี้`, one bullet per kind that has finished work, titled with the kind name only (`Clear RTT`, `TC Prep`, `Review TC`); omit kinds with none (no `- ไม่มีงาน`), same sub-groups, no ratios, no marks.
+Report-only (basis B): header `<FirstName> <d Mon>: งานที่เสร็จวันนี้`, one bullet per kind that has finished work, titled with the kind name only (`Clear RTT`, `TC Prep`, `Review TC`); omit kinds with none (no `- ไม่มีงาน`), same sub-groups, no ratios, no marks.
 
 ### 5. 🛑 CHECKPOINT — show and wait
 
@@ -172,7 +172,7 @@ Final note to the user (after step 6):
 
 ## Do Not
 
-- NEVER write the Google Sheet or Jira, or pick a team-side value such as `Not response by 6 PM` **เพราะ** QA has no edit rights; the team fills the sheet from the Discord reply
+- NEVER write the Google Sheet or Jira, or pick a team-side value such as the `Late value` (team-config) **เพราะ** QA has no edit rights; the team fills the sheet from the Discord reply
 - NEVER post or edit a Discord message before the user approves the exact text — "อัปเดต" in the request is not an Approve **เพราะ** posts are public to the team; a wrong verdict cannot be taken back quietly
 - NEVER turn a failed source into `0` or ❌ **เพราะ** a failed read is "ยังยืนยันไม่ได้" (step 2 Source status)
 - NEVER invent a target number **เพราะ** verdicts must trace to a Target row or to a basis the user chose
@@ -181,10 +181,12 @@ Final note to the user (after step 6):
 
 ## Next
 
+คำสั่ง `/eng-qa-*` ด้านล่างอยู่ใน pack `qa` ไม่ได้มากับ `pm-eng` — ติดตั้งด้วย `scripts/install-to-project.sh <project> --pack qa` (หรือ `--pack all`)
+
 | สถานะ | Next Step |
 |-------|-----------|
 | โพสต์แล้ว | จบ — ทีมกรอกผลลงชีตเอง |
-| ยังไม่ได้โพสต์ / มีแถว "ยังยืนยันไม่ได้" | แก้ source ที่ล้ม แล้วรัน `/focus-target-update` ซ้ำก่อน 18:00 |
-| แถว Review TC ยังไม่ถึงเป้า | → `/eng-qa-tc-review` |
-| แถว Clear RTT / Testing ticket ยังไม่ถึงเป้า | → `/eng-qa-testing-ticket` หรือ `/eng-qa-retest-bug` |
-| แถว TC Prep ยังไม่ถึงเป้า | → `/eng-qa-tc-fe-prep` หรือ `/eng-qa-tc-api-prep` |
+| ยังไม่ได้โพสต์ / มีแถว "ยังยืนยันไม่ได้" | แก้ source ที่ล้ม แล้วรัน `/focus-target-update` ซ้ำก่อน `Reply deadline` |
+| แถว Review TC ยังไม่ถึงเป้า (ต้องติดตั้ง pack `qa` ด้วย) | → `/eng-qa-tc-review` |
+| แถว Clear RTT / Testing ticket ยังไม่ถึงเป้า (ต้องติดตั้ง pack `qa` ด้วย) | → `/eng-qa-testing-ticket` หรือ `/eng-qa-retest-bug` |
+| แถว TC Prep ยังไม่ถึงเป้า (ต้องติดตั้ง pack `qa` ด้วย) | → `/eng-qa-tc-fe-prep` หรือ `/eng-qa-tc-api-prep` |

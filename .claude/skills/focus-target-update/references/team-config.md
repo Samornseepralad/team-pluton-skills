@@ -12,7 +12,7 @@ Team-wide values. Change them here, not in SKILL.md. Values in `<…>` are kept 
 | Date column | header `Date`, values like `17-Nov-2026` |
 | Target column | header `Target` |
 | Person columns | header `QA - <Full Name>` (one per QA) |
-| Values the team writes (reference only) | `Fully Meet Expectation` · `Partially - Meet expectation` · `Not Meet expectation` · `Not response by 6 PM` |
+| Values the team writes (reference only) | `Fully Meet Expectation` · `Partially - Meet expectation` · `Not Meet expectation` · `Late value` (Team rules below) |
 
 ## Discord (server `<DISCORD_SERVER_ID>`)
 
@@ -21,8 +21,15 @@ Team-wide values. Change them here, not in SKILL.md. Values in `<…>` are kept 
 | **Post the result** | `<TARGET_CHANNEL_NAME>` (the lead may rename it daily) | `https://discord.com/channels/<DISCORD_SERVER_ID>/<TARGET_CHANNEL_ID>` |
 | **Read review evidence** | `<REVIEW_CHANNEL_NAME>` (text channel; each review request is a thread) | channel id `<REVIEW_CHANNEL_ID>` |
 
-Team rules (set by the lead):
-- Reply with the result **before 18:00 Asia/Bangkok the same day**. No retroactive updates.
+## Team rules (set by the lead)
+
+| Key | Value |
+|---|---|
+| Time zone | `Asia/Bangkok` (UTC+7) |
+| Reply deadline | `18:00` in the time zone above, same day. No retroactive updates |
+| Late value | `Not response by 6 PM` — what the team writes in the cell when no reply came before the deadline |
+
+Other team rules:
 - The lead's daily post says "ตอบในนี้": reply under that post's thread if it has one, otherwise post a new message in the channel.
 
 ## Reviewer handles
