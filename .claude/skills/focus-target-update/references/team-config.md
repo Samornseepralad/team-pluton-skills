@@ -1,6 +1,6 @@
 # Team config — QA "Focus work" targets
 
-Team-wide values. Change them here, not in SKILL.md. Values in `<…>` are kept out of the repo: read them from `team-config.local.md` in this folder (not committed, same keys). File or key missing → ask the user once for the value and offer to save it there. Per-person values are not stored: the skill finds the user's own column by name (SKILL.md step 0).
+Team-wide values. Change them here, not in SKILL.md. Values in `<…>` are kept out of the repo: read them from `team-config.local.md` in this folder (same keys; never commit it: before saving, check that the project's `.gitignore` covers `.claude/skills/*/references/*.local.md`, and ask the user to add that line if it does not). File or key missing → ask the user once for the value and offer to save it there. Per-person values are not stored: the skill finds the user's own column by name (SKILL.md step 0).
 
 ## Target sheet (READ ONLY for QA)
 
